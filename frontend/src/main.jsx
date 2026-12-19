@@ -6,15 +6,8 @@ import './style.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <main>
-      <div className="landscape">
-        <div className="brand"><img src="/mori.svg" alt="" />Mori</div>
-      </div>
-      <div className="panel">
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </div>
-    </main>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </StrictMode>,
 )

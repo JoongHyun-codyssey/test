@@ -5,6 +5,19 @@ import { authEvents, session } from './api/client.js'
 import AuthForm from './AuthForm.jsx'
 import ChatPage from './ChatPage.jsx'
 
+function AuthLayout({ children }) {
+  return (
+    <div className="auth-shell">
+      <main className="auth-card">
+        <div className="landscape">
+          <div className="brand"><img src="/mori.svg" alt="" />Mori</div>
+        </div>
+        <div className="panel">{children}</div>
+      </main>
+    </div>
+  )
+}
+
 export default function App() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -57,32 +70,37 @@ export default function App() {
     navigate('/login', { replace: true })
   }
 
-  if (checking) return <p role="status">로그인 상태를 확인하고 있어요…</p>
-  if (loginError && pathname !== '/login') return <Navigate to="/login" replace />
-  if (restoreError) {
+  if (user) {
     return (
-      <section>
-        <p role="alert">{restoreError}</p>
-        <button className="primary" onClick={() => {
-          setRestoreError(null)
-          setChecking(true)
-        }}>다시 시도</button>
-        <button className="secondary" onClick={logout}>로그아웃</button>
-      </section>
+      <Routes>
+        <Route path="/chat" element={<ChatPage user={user} onLogout={logout} />} />
+        <Route path="*" element={<Navigate to="/chat" replace />} />
+      </Routes>
     )
   }
 
+  if (loginError && pathname !== '/login') return <Navigate to="/login" replace />
+
   return (
-    <Routes>
-      {user ? (
-        <Route path="/chat" element={<ChatPage user={user} onLogout={logout} />} />
+    <AuthLayout>
+      {checking ? (
+        <p role="status">로그인 상태를 확인하고 있어요…</p>
+      ) : restoreError ? (
+        <section>
+          <p role="alert">{restoreError}</p>
+          <button className="primary" onClick={() => {
+            setRestoreError(null)
+            setChecking(true)
+          }}>다시 시도</button>
+          <button className="secondary" onClick={logout}>로그아웃</button>
+        </section>
       ) : (
-        <>
+        <Routes>
           <Route path="/login" element={<AuthForm key="login" initialError={loginError} onLogin={startSession} />} />
           <Route path="/signup" element={<AuthForm key="signup" registering />} />
-        </>
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
       )}
-      <Route path="*" element={<Navigate to={user ? '/chat' : '/login'} replace />} />
-    </Routes>
+    </AuthLayout>
   )
 }
