@@ -119,3 +119,20 @@ for (const [status, error_code] of [[504, 'AI_TIMEOUT'], [502, 'AI_API_ERROR'], 
     await assert.rejects(sendQuestion(chat.question), problem)
   })
 }
+
+test('기록 탭을 닫으면 전달한 신호로 진행 중인 요청을 취소할 수 있다', async (t) => {
+  const controller = new AbortController()
+  t.mock.method(globalThis, 'fetch', (_, { signal }) => new Promise((_, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+  }))
+  const pending = getChatHistory(0, controller.signal)
+  controller.abort()
+  await assert.rejects(pending, { name: 'AbortError' })
+})
+
+test('기록 조회 연결 실패 시 세션을 유지하고 사용자에게 연결 오류를 알린다', async (t) => {
+  session.save('user-token')
+  t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('Failed to fetch') })
+  await assert.rejects(getChatHistory(), /서버에 연결할 수 없습니다/)
+  assert.equal(session.getToken(), 'user-token')
+})
