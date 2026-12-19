@@ -18,7 +18,7 @@ class ErrorCode:
     UNAUTHORIZED = "UNAUTHORIZED"
     USERNAME_EXISTS = "USERNAME_EXISTS"
     INTERNAL_SERVER_ERROR = "INTERNAL_SERVER_ERROR"
-    # CONTRACT.md 미정의: 라우팅 단계 오류용 (PR 본문에서 계약 추가 제안)
+    # 라우팅 단계 오류용 (404/405). PR #1에서 팀장 승인, CONTRACT.md 5장 반영 예정
     NOT_FOUND = "NOT_FOUND"
     METHOD_NOT_ALLOWED = "METHOD_NOT_ALLOWED"
 
