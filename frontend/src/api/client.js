@@ -31,8 +31,8 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
   const data = await response.json().catch(() => null)
   if (!response.ok) {
     const message = data?.message || '요청을 처리하지 못했습니다. 다시 시도해 주세요.'
-    // Ignore a delayed 401 if another login has already replaced the token.
-    if (response.status === 401 && token === session.getToken()) {
+    // Only invalidate the session that sent the rejected token.
+    if (response.status === 401 && token && token === session.getToken()) {
       session.clear()
       authEvents.dispatchEvent(new CustomEvent('unauthorized', { detail: message }))
     }

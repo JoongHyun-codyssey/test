@@ -42,7 +42,18 @@ test('내 정보 조회 시 저장한 Bearer 토큰을 첨부한다', async (t) 
   assert.equal(options.headers.Authorization, 'Bearer test-token')
 })
 
-test('401이면 토큰을 삭제하고 라우터에 서버 메시지를 전달한다', async (t) => {
+test('토큰 없는 로그인 실패는 서버 메시지만 전달하고 unauthorized 이벤트를 발행하지 않는다', async (t) => {
+  const message = '아이디 또는 비밀번호가 올바르지 않습니다.'
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ message }, { status: 401 }))
+  const listener = t.mock.fn()
+  authEvents.addEventListener('unauthorized', listener)
+  t.after(() => authEvents.removeEventListener('unauthorized', listener))
+
+  await assert.rejects(login(credentials), { message })
+  assert.equal(listener.mock.callCount(), 0)
+})
+
+test('현재 토큰으로 보낸 요청에 401이 오면 토큰을 삭제하고 라우터에 서버 메시지를 전달한다', async (t) => {
   const message = '인증이 만료되었습니다.'
   t.mock.method(globalThis, 'fetch', async () => Response.json({ message }, { status: 401 }))
   session.save('expired')
