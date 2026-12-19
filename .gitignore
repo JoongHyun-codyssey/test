@@ -1,1 +1,5 @@
-.env, *.db, __pycache__, node_modules/, frontend/dist/
+.env
+*.db
+__pycache__/
+node_modules/
+frontend/dist/
