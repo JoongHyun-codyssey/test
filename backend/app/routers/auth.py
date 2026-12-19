@@ -3,6 +3,7 @@ import sqlite3
 from fastapi import APIRouter, Depends, status
 
 from app.database import get_db, utc_now_iso
+from app.deps import get_current_user
 from app.errors import AppError, ErrorCode, unauthorized
 from app.schemas.auth import LoginRequest, LoginResponse, SignupRequest, SignupResponse, UserInfo
 from app.security import DUMMY_PASSWORD_HASH, create_access_token, hash_password, verify_password
@@ -40,3 +41,8 @@ def login(body: LoginRequest, db: sqlite3.Connection = Depends(get_db)) -> Login
         access_token=create_access_token(row["id"]),
         user=UserInfo(user_id=row["id"], username=row["username"]),
     )
+
+
+@router.get("/me", response_model=UserInfo)
+def me(current_user: UserInfo = Depends(get_current_user)) -> UserInfo:
+    return current_user
