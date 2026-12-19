@@ -19,7 +19,7 @@
 
 ```env
 AI_API_KEY=your_ai_api_key_here
-AI_MODEL=gemini-2.5-flash
+AI_MODEL=claude-haiku-4-5
 AI_TIMEOUT_SECONDS=15
 AI_CONTEXT_TURNS=5
 DATABASE_URL=sqlite:///./app.db
