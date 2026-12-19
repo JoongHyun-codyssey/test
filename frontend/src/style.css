@@ -1,0 +1,197 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: #172f29;
+  background: #f4f6f1;
+  --green: #185846;
+  --muted: #62716c;
+  --error: #b43224;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+.auth-shell {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 5vw, 72px);
+}
+
+.auth-card {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  width: min(100%, 1000px);
+  min-height: 620px;
+  overflow: hidden;
+  background: white;
+  border-radius: 28px;
+  box-shadow: 0 18px 60px #193b2a10, 0 3px 12px #193b2a06, 0 0 0 1px #193b2a08;
+}
+
+.landscape {
+  background: #cee5d5 url('./forest.svg') center / cover;
+  padding: 36px 40px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #164d40;
+  font: 700 32px/1.2 "Avenir Next", system-ui, sans-serif;
+  letter-spacing: -1.6px;
+}
+
+.brand img { width: 36px; }
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  padding: 52px clamp(32px, 6vw, 80px);
+}
+
+.panel section { width: min(100%, 366px); }
+
+h1 {
+  margin: 0 0 10px;
+  font-size: 34px;
+  line-height: 1.3;
+  letter-spacing: -1.4px;
+}
+
+p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.6;
+  letter-spacing: -.25px;
+}
+
+.auth form { margin-top: 36px; }
+.field + .field { margin-top: 22px; }
+
+label {
+  display: inline-block;
+  margin-bottom: 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  border: 1px solid #d6deda;
+  border-radius: 12px;
+  padding-left: 16px;
+  color: #768680;
+}
+
+.control svg { width: 19px; stroke-width: 1.75; }
+.control:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px #18584613;
+}
+.control:has([aria-invalid="true"]) { border-color: var(--error); }
+
+input, button {
+  font: inherit;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px;
+  font-size: 15px;
+  color: #172f29;
+  outline: none;
+}
+
+#password { padding-right: 0; }
+input::placeholder { color: #687a73; }
+button { cursor: pointer; }
+
+button:focus-visible, a:focus-visible {
+  outline: 3px solid #409978;
+  outline-offset: 3px;
+}
+
+.reveal {
+  width: 48px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.reveal:hover, .success { color: var(--green); }
+
+.primary, .secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 12px;
+  font-weight: 600;
+  margin-top: 30px;
+  background: var(--green);
+  color: white;
+  transition: background .15s;
+}
+
+.primary:hover { background: #103f33; }
+.primary:disabled { opacity: .7; cursor: wait; }
+.secondary { background: #edf3ef; color: var(--green); margin-top: 12px; }
+
+.switch { text-align: center; font-size: 14px; margin-top: 26px; }
+a { font-weight: 700; color: var(--green); text-decoration: none; margin-left: 5px; }
+a:hover { text-decoration: underline; }
+
+small:not(:empty), .error {
+  display: block;
+  margin-top: 8px;
+  color: var(--error);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.error { margin-top: 18px; }
+
+@media (max-width: 760px) {
+  .auth-shell { padding: 16px; }
+  .auth-card {
+    width: min(100%, 460px);
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 22px;
+  }
+  .landscape {
+    aspect-ratio: 1.8;
+    padding: 18px 22px;
+    background-position: center 48%;
+  }
+  .brand { gap: 5px; font-size: 24px; }
+  .brand img { width: 27px; }
+  .panel { padding: 32px clamp(20px, 7vw, 40px) 36px; }
+  h1 { font-size: 28px; margin-bottom: 6px; }
+  p { font-size: 14px; }
+  .auth form, .primary { margin-top: 24px; }
+  .field + .field, .switch { margin-top: 18px; }
+  input { font-size: 16px; }
+  input::placeholder { font-size: 14px; }
+}
