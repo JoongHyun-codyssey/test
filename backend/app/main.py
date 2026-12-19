@@ -7,7 +7,7 @@ from app.config import get_settings
 from app.database import init_db
 from app.errors import register_exception_handlers
 from app.logging_config import new_request_id, setup_logging
-from app.routers import auth, health
+from app.routers import auth, chat, health, me
 
 API_PREFIX = "/api"
 
@@ -44,6 +44,8 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(auth.router, prefix=API_PREFIX)
+    app.include_router(chat.router, prefix=API_PREFIX)
+    app.include_router(me.router, prefix=API_PREFIX)
     return app
 
 
