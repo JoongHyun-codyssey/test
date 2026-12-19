@@ -28,6 +28,13 @@ class Settings(BaseSettings):
     JWT_EXPIRE_MINUTES: int = Field(default=60, gt=0)
     CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173,http://localhost:8000"
 
+    # AI (Claude API). 키는 반드시 .env 로만 주입한다. 비어 있으면 /api/chat 은 502 AI_API_ERROR.
+    AI_API_KEY: str = ""
+    AI_MODEL: str = "claude-haiku-4-5"
+    AI_TIMEOUT_SECONDS: float = Field(default=15, gt=0)
+    AI_CONTEXT_TURNS: int = Field(default=5, ge=0, le=50)
+    AI_MAX_TOKENS: int = Field(default=2048, gt=0)
+
     @property
     def cors_origins(self) -> list[str]:
         return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
