@@ -1,11 +1,12 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.database import init_db
 from app.errors import register_exception_handlers
+from app.logging_config import new_request_id, setup_logging
 from app.routers import auth, health
 
 API_PREFIX = "/api"
@@ -19,6 +20,7 @@ async def lifespan(_: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    setup_logging()
 
     app = FastAPI(title="AI Chatbot API", version="0.1.0", lifespan=lifespan)
 
@@ -28,7 +30,16 @@ def create_app() -> FastAPI:
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=["X-Request-ID"],
     )
+
+    @app.middleware("http")
+    async def assign_request_id(request: Request, call_next):
+        # 요청마다 고유 request_id 를 발급해 로그와 응답 헤더(X-Request-ID)에 사용한다.
+        request.state.request_id = new_request_id()
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request.state.request_id
+        return response
 
     register_exception_handlers(app)
     app.include_router(health.router, prefix=API_PREFIX)
