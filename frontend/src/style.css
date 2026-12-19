@@ -16,7 +16,7 @@ body {
   min-width: 320px;
 }
 
-#root {
+.auth-shell {
   min-height: 100vh;
   min-height: 100svh;
   display: grid;
@@ -24,7 +24,7 @@ body {
   padding: clamp(20px, 5vw, 72px);
 }
 
-main {
+.auth-card {
   display: grid;
   grid-template-columns: 46% 54%;
   width: min(100%, 1000px);
@@ -59,7 +59,7 @@ main {
   padding: 52px clamp(32px, 6vw, 80px);
 }
 
-section { width: min(100%, 366px); }
+.panel section { width: min(100%, 366px); }
 
 h1 {
   margin: 0 0 10px;
@@ -76,7 +76,7 @@ p {
   letter-spacing: -.25px;
 }
 
-form { margin-top: 36px; }
+.auth form { margin-top: 36px; }
 .field + .field { margin-top: 22px; }
 
 label {
@@ -173,8 +173,8 @@ small:not(:empty), .error {
 .error { margin-top: 18px; }
 
 @media (max-width: 760px) {
-  #root { padding: 16px; }
-  main {
+  .auth-shell { padding: 16px; }
+  .auth-card {
     width: min(100%, 460px);
     min-height: 0;
     grid-template-columns: minmax(0, 1fr);
@@ -190,7 +190,7 @@ small:not(:empty), .error {
   .panel { padding: 32px clamp(20px, 7vw, 40px) 36px; }
   h1 { font-size: 28px; margin-bottom: 6px; }
   p { font-size: 14px; }
-  form, .primary { margin-top: 24px; }
+  .auth form, .primary { margin-top: 24px; }
   .field + .field, .switch { margin-top: 18px; }
   input { font-size: 16px; }
   input::placeholder { font-size: 14px; }

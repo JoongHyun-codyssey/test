@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
 import { getMe, login, signup } from '../src/api/auth.js'
+import { getChatHistory, sendQuestion } from '../src/api/chat.js'
 import { authEvents, session } from '../src/api/client.js'
 
 const credentials = { username: 'test_123', password: '테스트 비밀번호' }
@@ -77,4 +78,61 @@ test('409 응답은 서버의 message를 그대로 표시할 수 있도록 전�
   const message = '이미 사용 중인 아이디입니다.'
   t.mock.method(globalThis, 'fetch', async () => Response.json({ message }, { status: 409 }))
   await assert.rejects(signup(credentials), { message })
+})
+
+const chat = {
+  chat_id: 42,
+  question: '저녁 메뉴를 추천해 줘',
+  answer: '버섯 리소토는 어때요?',
+  created_at: '2026-12-19T08:05:12Z',
+}
+
+test('질문은 인증 헤더와 question만 보내고 저장된 대화를 반환한다', async (t) => {
+  session.save('user-token')
+  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json(chat))
+  assert.deepEqual(await sendQuestion(chat.question), chat)
+  const [url, options] = fetch.mock.calls[0].arguments
+  assert.equal(url, 'http://localhost:8000/api/chat')
+  assert.equal(options.method, 'POST')
+  assert.equal(options.headers.Authorization, 'Bearer user-token')
+  assert.deepEqual(JSON.parse(options.body), { question: chat.question })
+})
+
+test('내 대화 기록은 인증 헤더와 limit, offset을 사용한다', async (t) => {
+  session.save('user-token')
+  const page = { total: 21, items: [chat] }
+  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json(page))
+  await getChatHistory()
+  assert.deepEqual(await getChatHistory(20), page)
+  for (const [index, call] of fetch.mock.calls.entries()) {
+    const [url, options] = call.arguments
+    assert.equal(url, `http://localhost:8000/api/me/chats?limit=20&offset=${index * 20}`)
+    assert.equal(options.method, 'GET')
+    assert.equal(options.headers.Authorization, 'Bearer user-token')
+  }
+})
+
+for (const [status, error_code] of [[504, 'AI_TIMEOUT'], [502, 'AI_API_ERROR'], [400, 'INVALID_INPUT']]) {
+  test(`${status} 오류는 ${error_code}와 서버 메시지를 보존한다`, async (t) => {
+    const problem = { error_code, message: '서버에서 보낸 안내입니다.' }
+    t.mock.method(globalThis, 'fetch', async () => Response.json(problem, { status }))
+    await assert.rejects(sendQuestion(chat.question), problem)
+  })
+}
+
+test('기록 탭을 닫으면 전달한 신호로 진행 중인 요청을 취소할 수 있다', async (t) => {
+  const controller = new AbortController()
+  t.mock.method(globalThis, 'fetch', (_, { signal }) => new Promise((_, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+  }))
+  const pending = getChatHistory(0, controller.signal)
+  controller.abort()
+  await assert.rejects(pending, { name: 'AbortError' })
+})
+
+test('기록 조회 연결 실패 시 세션을 유지하고 사용자에게 연결 오류를 알린다', async (t) => {
+  session.save('user-token')
+  t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('Failed to fetch') })
+  await assert.rejects(getChatHistory(), /서버에 연결할 수 없습니다/)
+  assert.equal(session.getToken(), 'user-token')
 })

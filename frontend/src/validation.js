@@ -12,3 +12,14 @@ export function validateCredentials({ username, password }) {
   }
   return errors
 }
+
+export const QUESTION_LIMIT = 1000
+
+export function validateQuestion(input) {
+  const question = input.trim()
+  const length = Array.from(question).length
+  let error = ''
+  if (!length) error = '질문을 입력해 주세요.'
+  else if (length > QUESTION_LIMIT) error = '질문은 1,000자 이하로 입력해 주세요.'
+  return { question, length, error }
+}

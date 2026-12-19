@@ -36,7 +36,9 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
       session.clear()
       authEvents.dispatchEvent(new CustomEvent('unauthorized', { detail: message }))
     }
-    throw new Error(message)
+    const error = new Error(message)
+    error.error_code = data?.error_code
+    throw error
   }
   if (!data) throw new Error('서버 응답을 확인할 수 없습니다.')
   return data
